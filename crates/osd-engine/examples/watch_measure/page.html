@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- Scenes for watch_measure. The fragment names the scene and the frame, one frame per
+     second: #counter-7, #ball-12, #street-3. Everything is drawn from that alone, so each
+     frame is the same whenever it is taken. -->
+<html lang="en"><head><meta charset="utf-8"><title>Watch scenes</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f4f1ea; font: 28px -apple-system, sans-serif; }
+  #stage { position: relative; width: 1200px; height: 640px; margin: 30px auto; background: #fff;
+           border: 3px solid #333; overflow: hidden; }
+  .label { position: absolute; left: 16px; top: 10px; color: #555; font-size: 22px; }
+  #counter { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+             font-size: 260px; font-weight: 700; color: #1a3d7c; }
+  .ball { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: #d62828; }
+  .road { position: absolute; left: 0; right: 0; top: 380px; height: 160px; background: #555; }
+  .stopline { position: absolute; left: 760px; top: 380px; width: 12px; height: 160px; background: #fff; }
+  .crossing { position: absolute; left: 800px; top: 380px; width: 160px; height: 160px;
+              background: repeating-linear-gradient(90deg, #fff 0 20px, #555 20px 40px); }
+  .light { position: absolute; left: 1000px; top: 120px; width: 90px; height: 240px; background: #222; border-radius: 14px; }
+  .lamp { position: absolute; left: 17px; width: 56px; height: 56px; border-radius: 50%; background: #444; }
+  .car { position: absolute; top: 410px; width: 220px; height: 90px; background: #1d7bd8; border-radius: 20px; }
+  .person { position: absolute; width: 50px; height: 120px; background: #2a9d4b; border-radius: 25px 25px 8px 8px; }
+</style></head>
+<body><div id="stage"></div>
+<script>
+const stage = document.getElementById('stage');
+function el(cls, style, text) {
+  const d = document.createElement('div'); d.className = cls; Object.assign(d.style, style || {});
+  if (text !== undefined) d.textContent = text; stage.appendChild(d); return d;
+}
+// Counter: 100, 107, 114, ... one step a second.
+function counter(i) { el('', {}, ''); stage.lastChild.id = 'counter'; stage.lastChild.textContent = 100 + 7 * i; }
+// Ball: right along the top for frames 0-5, down the right side for 6-7, then still.
+function ball(i) {
+  let x, y;
+  if (i <= 5) { x = 40 + i * 198; y = 40; }
+  else if (i <= 7) { x = 1030; y = 40 + (i - 5) * 240; }
+  else { x = 1030; y = 520; }
+  el('ball', { left: x + 'px', top: y + 'px' });
+}
+// Street: green 0-3, yellow 4-5, red 6-10. A car drives in from the left from frame 1 and
+// stops at the line from frame 6. A person crosses from frame 7 to 10.
+function street(i) {
+  el('road'); el('stopline'); el('crossing');
+  const light = el('light');
+  const colours = ['#e63946', '#f4c430', '#2dc653'];
+  const on = i <= 3 ? 2 : i <= 5 ? 1 : 0;
+  [0, 1, 2].forEach(k => { const l = document.createElement('div'); l.className = 'lamp';
+    l.style.top = (14 + k * 76) + 'px'; l.style.background = k === on ? colours[k] : '#444'; light.appendChild(l); });
+  if (i >= 1) { const x = Math.min(-220 + i * 125, 530); el('car', { left: x + 'px' }); }
+  if (i >= 7) { const y = 250 + (i - 7) * 90; el('person', { left: '855px', top: y + 'px' }); }
+}
+function draw() {
+  const [scene, frame] = location.hash.slice(1).split('-');
+  const i = parseInt(frame || '0', 10);
+  stage.innerHTML = '';
+  ({ counter, ball, street }[scene] || counter)(i);
+  el('label', {}, 'scene ' + scene);
+}
+window.addEventListener('hashchange', draw); draw();
+</script></body></html>
